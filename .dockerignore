@@ -1,0 +1,60 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Environment & secrets — must not leak into the image
+.env
+.env.*
+*.session
+*.session-journal
+*.list
+proxies.txt
+
+# IDE
+.vscode/
+.idea/
+
+# Runtime data (root-level only — services/core/src/sentinel/evidence
+# and sentinel/media are part of the image)
+/evidence/
+/media/
+/sessions/
+/logs/
+/backups/
+*.db
+*.sqlite
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Caches & coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Frontends — built inside their own Dockerfiles
+node_modules/
+dist/
+services/front-page/.astro/
+*.tsbuildinfo
+
+# Git
+.git/
+.gitignore
+
+# Docs & archives not needed in the image
+docs/
+*.zip
+*.tar.gz
+*.gpg
+PRESENTATION.md

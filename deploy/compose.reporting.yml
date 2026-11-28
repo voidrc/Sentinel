@@ -1,0 +1,67 @@
+# Standalone Reporting stack: the citizen-facing app + public front page,
+# deployable on a separate host from the investigative core. Reports sync
+# to the Admin API over ADMIN_API_URL with INTERNAL_TOKEN; for untrusted
+# networks put an mTLS tunnel in front of the API endpoint.
+services:
+  report:
+    build:
+      context: ../services/report
+      dockerfile: Dockerfile
+    environment:
+      REPORT_ADDR: ":8095"
+      REPORT_DB: /data/reports.jsonl
+      # Point at the core Admin API (reachable address from this host).
+      ADMIN_API_URL: ${ADMIN_API_URL:?set ADMIN_API_URL, e.g. https://admin.example}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?set INTERNAL_TOKEN}
+      REPORT_CONTACT_KEY: ${REPORT_CONTACT_KEY:-}
+      SYNC_INTERVAL: 30s
+    volumes:
+      - report_data:/data
+    ports:
+      - "8095:8095"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost:8095/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - reporting
+    mem_limit: 128m
+
+  front-page:
+    build:
+      context: ../services/front-page
+      dockerfile: Dockerfile
+      args:
+        PUBLIC_REPORT_URL: ${PUBLIC_REPORT_URL:-http://localhost:8095}
+        PUBLIC_REPORT_API: ${PUBLIC_REPORT_API:-http://localhost:8095}
+    ports:
+      - "8096:80"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - reporting
+    depends_on:
+      - report
+    mem_limit: 128m
+
+volumes:
+  report_data:
+
+networks:
+  reporting:
+    driver: bridge

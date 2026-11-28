@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+const reportApi = import.meta.env.PUBLIC_REPORT_API ?? 'http://localhost:8095';
+---
+<Base title="Track a report">
+  <h1>Track a report</h1>
+  <p class="muted">Enter the tracking code you received when you filed your report.</p>
+
+  <div class="card">
+    <form id="track">
+      <input
+        id="code" name="code" required
+        placeholder="XXXX-XXXX-XXXX-XXXX"
+        style="padding:.6rem;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:var(--text);width:16rem"
+      />
+      <button class="btn" type="submit" style="margin-left:.5rem">Check</button>
+    </form>
+    <p id="out" class="muted"></p>
+  </div>
+
+  <script define:vars={{ reportApi }}>
+    document.getElementById('track').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('code').value.trim();
+      const out = document.getElementById('out');
+      try {
+        const res = await fetch(`${reportApi}/api/track?code=${encodeURIComponent(code)}`);
+        const j = await res.json();
+        out.textContent = res.ok
+          ? `Report ${j.id}: ${j.status} (received ${new Date(j.received_at).toLocaleString()})`
+          : (j.error || 'not found');
+      } catch {
+        out.textContent = 'tracking service unavailable';
+      }
+    });
+  </script>
+</Base>

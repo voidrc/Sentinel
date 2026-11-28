@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="FAQ">
+  <h1>Frequently asked questions</h1>
+
+  <div class="card">
+    <h2>Is my report anonymous?</h2>
+    <p>
+      Yes. We store no account data. Your report is identified by a
+      tracking code whose SHA-256 hash we keep — not the code itself.
+      If you optionally provide contact details, they are stored
+      encrypted.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>What should I include in a report?</h2>
+    <p>
+      The bot or channel handle (or t.me URL) is essential. A short
+      description of what you observed helps analysts prioritize. Do not
+      include personal information or engage with the storefront on our
+      behalf.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Does Sentinel join private groups?</h2>
+    <p>
+      Only where lawful authorization exists and an invite is discovered
+      naturally during an investigation. Brute-forcing private invite
+      links is mathematically infeasible and explicitly out of scope.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Who operates this?</h2>
+    <p>
+      Sentinel is operated by an authorized investigative team. Access to
+      the control panel is restricted by role-based permissions with
+      two-factor authentication, and every action is audit-logged.
+    </p>
+  </div>
+</Base>

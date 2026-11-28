@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: narko
+      POSTGRES_PASSWORD: narko
+      POSTGRES_DB: sentinel
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - core
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U narko -d sentinel"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1024m
+
+  core:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command:
+      [
+        "python",
+        "-m",
+        "sentinel.cli.main",
+        "api",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8090",
+      ]
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://narko:narko@postgres:5432/sentinel
+      SENTINEL_MASTER_KEY: ${SENTINEL_MASTER_KEY:?set SENTINEL_MASTER_KEY in .env}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ../config.yaml:/app/config.yaml
+      - ../logs:/app/logs
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'python -c "import urllib.request;urllib.request.urlopen(''http://localhost:8090/api/auth/me'',timeout=5)" || true',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - core
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 1536m
+
+  admin-ui:
+    build:
+      context: ..
+      dockerfile: services/admin-ui/Dockerfile
+    environment:
+      VITE_API_BASE: http://core:8090
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - core
+    depends_on:
+      - core
+    mem_limit: 256m
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile.core:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - core
+    depends_on:
+      - core
+      - admin-ui
+    mem_limit: 64m
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  core:
+    driver: bridge

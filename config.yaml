@@ -1,0 +1,56 @@
+database_url: "postgresql+asyncpg://narko:narko@localhost:5432/sentinel"
+
+discovery:
+  enabled: true
+  max_discovery_depth: 3 # hops of link-following from seed targets
+  generators:
+    handle_list:
+      enabled: true # uses the Targets tab (DB list)
+    derived:
+      enabled: true # runs in "both" mode, after handle_list, before brute_force
+      max_handles: 0 # 0 = unlimited
+    web_discovery:
+      enabled: true # seed URLs (Web Sources) + Brave search via BRAVE_API_KEY
+      timeout_seconds: 15
+      max_per_source: 200
+    brute_force:
+      enabled: true
+      min_total_length: 5
+      max_total_length: 7 # raise to 8/9/.../32 as needed; counts explode quickly
+  prefilter:
+    enabled: true
+    endpoint: "https://t.me/{handle}"
+    timeout_seconds: 10.0
+    max_concurrent_requests: 1000
+    batch_size: 2000
+    retries: 2
+    # Provide proxies inline or via proxy_file (one proxy URL per line).
+    # Format: http://user:pass@host:port or socks5://user:pass@host:port
+    proxies: []
+    proxy_file: ""
+
+session_pool:
+  min_delay_seconds: 30
+  flood_wait_pad_seconds: 60
+  max_sessions: 10
+  connect_timeout: 30
+  request_timeout: 30
+
+harvester:
+  start_timeout_seconds: 10
+  reply_timeout_seconds: 10
+  max_button_depth: 3
+  max_total_interactions: 20
+
+logging:
+  level: INFO
+  format: json
+# Gateway mode: "telethon" — real MTProto user sessions
+gateway: telethon
+
+pipeline:
+  backend: memory # "redis" for durability across restarts
+  redis_url: "redis://localhost:6379/0"
+  prefilter_workers: 2
+  resolve_workers: 1
+  interact_workers: 1

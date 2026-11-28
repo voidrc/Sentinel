@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="How it works">
+  <h1>How it works</h1>
+
+  <div class="card">
+    <h2>1. Leads</h2>
+    <p>
+      Investigators seed the system with candidate handles from citizen
+      reports, prior casework, and link-tracing from known storefronts.
+      Candidates are pre-filtered for existence before any interaction.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>2. Controlled interaction</h2>
+    <p>
+      Authorized sessions interact with candidate bots the way a user
+      would: reading menus, catalog descriptions, and pricing. The system
+      answers simple local challenges (arithmetic, keyword confirmations)
+      but <b>never</b> bypasses payment, phone, contact, trust, or CAPTCHA
+      gates — those escalate to human analysts.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>3. Explainable scoring</h2>
+    <p>
+      Every target is scored from explicit, inspectable signals: substance
+      terminology, sales language, payment rails, wallets, menu structure,
+      linked storefronts, and media content. Each score ships with a full
+      breakdown — no black boxes.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>4. Evidence &amp; graph analysis</h2>
+    <p>
+      Messages, media, and artifacts are hashed and stored. A link graph
+      correlates shared wallets, cross-promoted storefronts, and invite
+      chains. Case exports produce ZIP bundles with manifests and
+      SHA-256 checksums for court-ready chain of custody.
+    </p>
+  </div>
+</Base>

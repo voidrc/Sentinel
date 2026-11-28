@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+const reportUrl = import.meta.env.PUBLIC_REPORT_URL ?? 'http://localhost:8095';
+---
+<Base title="Report suspicious Telegram storefronts">
+  <h1>Help us disrupt illicit Telegram storefronts</h1>
+  <p class="muted">
+    Sentinel is an authorized investigative initiative that finds and
+    documents automated storefronts operating on Telegram. If you have
+    encountered a suspicious bot, channel, or group, you can report it
+    anonymously — every lead is reviewed by a human analyst.
+  </p>
+
+  <div class="card">
+    <h2>File a report</h2>
+    <p>
+      Tell us what you found. You will receive a tracking code you can use
+      to check the status of your report later — no account required.
+    </p>
+    <a class="btn" href={reportUrl}>Submit a report</a>
+  </div>
+
+  <div class="card">
+    <h2>What happens to your report</h2>
+    <p>
+      Reports are encrypted in transit, reviewed by investigators, and —
+      where warranted — fed into a controlled discovery pipeline that
+      documents storefront behavior and preserves evidence with a full
+      chain of custody.
+    </p>
+    <a href="/how-it-works">Read how the pipeline works →</a>
+  </div>
+</Base>
